@@ -24,6 +24,28 @@ input, textarea, select{width:100%;padding:8px;margin-top:6px;border:1px solid #
 .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .errors{color:#b00020;margin-top:8px}
 
+/* Alert banner */
+.alert{
+  position:fixed;
+  top:16px;
+  left:50%;
+  transform:translate(-50%,-120%);
+  background:#e6f4ea; /* subtle green */
+  color:#0b6b2d; /* dark green text */
+  padding:10px 16px;
+  border-radius:8px;
+  box-shadow:0 6px 18px rgba(11,107,45,0.12);
+  border:1px solid rgba(11,107,45,0.12);
+  transition: transform 300ms ease, opacity 300ms ease;
+  opacity:0;
+  z-index:1000;
+  max-width:90%;
+}
+.alert[data-visible="true"]{
+  transform:translate(-50%,0);
+  opacity:1;
+}
+
 /* Responsive */
 @media (max-width:800px){
   .container{flex-direction:column}
