@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ticket Management</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>Ticket Management</h1>
+    <button id="newTicketBtn">New Ticket</button>
+  </header>
+
+  <main class="container">
+    <section class="list-panel">
+      <input id="searchInput" placeholder="Search by subject or assignee" />
+      <table class="ticket-table">
+        <thead>
+          <tr><th>ID</th><th>Subject</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="ticketsTbody"></tbody>
+      </table>
+    </section>
+
+    <aside class="detail-panel" id="detailPanel">
+      <p>Select a ticket to view details</p>
+    </aside>
+  </main>
+
+  <!-- Modal / Form -->
+  <div class="modal" id="ticketModal" aria-hidden="true">
+    <div class="modal-content">
+      <h2 id="modalTitle">New Ticket</h2>
+      <form id="ticketForm">
+        <input type="hidden" id="ticketId" />
+        <label>Subject<input id="subject" name="subject" /></label>
+        <label>Description<textarea id="description" name="description"></textarea></label>
+        <label>Status
+          <select id="status" name="status">
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>Closed</option>
+          </select>
+        </label>
+        <label>Priority
+          <select id="priority" name="priority">
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </label>
+        <label>Assignee<input id="assignee" name="assignee" /></label>
+
+        <div class="form-actions">
+          <button type="submit" id="saveBtn">Save</button>
+          <button type="button" id="cancelBtn">Cancel</button>
+        </div>
+        <div id="formErrors" class="errors"></div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
