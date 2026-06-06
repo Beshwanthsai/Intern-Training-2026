@@ -8,6 +8,8 @@ const modal = document.getElementById('ticketModal');
 const form = document.getElementById('ticketForm');
 const modalTitle = document.getElementById('modalTitle');
 const formErrors = document.getElementById('formErrors');
+const pageAlert = document.getElementById('pageAlert');
+let alertTimeout = null;
 
 export function renderTickets(filter = '') {
   const list = getAllTickets().filter(t => 
@@ -86,8 +88,10 @@ export function handleFormSubmit(event) {
   const id = form.ticketId.value;
   if (id) {
     updateTicket(id, data);
+    showAlert('Ticket updated successfully');
   } else {
     createTicket(data);
+    showAlert('Ticket saved successfully');
   }
   closeForm();
   renderTickets(document.getElementById('searchInput').value);
@@ -105,6 +109,7 @@ export function handleTableClick(event) {
       deleteTicket(id);
       renderTickets(document.getElementById('searchInput').value);
       detailPanel.innerHTML = '<p>Select a ticket to view details</p>';
+      showAlert('Ticket deleted successfully');
     }
   }
 }
@@ -120,4 +125,17 @@ export function attachUIHandlers() {
 /* Utility */
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* Alert utility */
+function showAlert(message, duration = 3000) {
+  if (!pageAlert) return;
+  pageAlert.textContent = message;
+  pageAlert.setAttribute('data-visible', 'true');
+  pageAlert.setAttribute('aria-hidden', 'false');
+  if (alertTimeout) clearTimeout(alertTimeout);
+  alertTimeout = setTimeout(() => {
+    pageAlert.setAttribute('data-visible', 'false');
+    pageAlert.setAttribute('aria-hidden', 'true');
+  }, duration);
 }
