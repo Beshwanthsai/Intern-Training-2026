@@ -9,23 +9,78 @@ const form = document.getElementById('ticketForm');
 const modalTitle = document.getElementById('modalTitle');
 const formErrors = document.getElementById('formErrors');
 const pageAlert = document.getElementById('pageAlert');
+const allTicketsCount = document.getElementById('allTicketsCount');
+const myTicketsCount = document.getElementById('myTicketsCount');
+const openTicketsCount = document.getElementById('openTicketsCount');
+const inProgressTicketsCount = document.getElementById('inProgressTicketsCount');
+const closedTicketsCount = document.getElementById('closedTicketsCount');
 let alertTimeout = null;
 
-export function renderTickets(filter = '') {
-  const q = String(filter || '').trim();
-  let list = [];
-  if (!q) {
-    list = getAllTickets();
-  } else if (/^[0-9]+$/.test(q)) {
-    const t = getTicketById(Number(q));
-    list = t ? [t] : [];
-  } else {
-    const lower = q.toLowerCase();
-    list = getAllTickets().filter(t => 
-      t.subject.toLowerCase().includes(lower) ||
-      (t.assignee || '').toLowerCase().includes(lower)
-    );
+let activeFilter = 'all';
+
+function normalizeStatus(status) {
+  return String(status || '').trim().toLowerCase();
+}
+
+function isMyTicket(ticket) {
+  const assignee = String(ticket.assignee || '').trim().toLowerCase();
+  return assignee === 'me' || assignee === 'my tickets';
+}
+
+function getFilteredTickets(filter, tickets) {
+  switch (filter) {
+    case 'mine':
+      return tickets.filter(isMyTicket);
+    case 'open':
+      return tickets.filter(ticket => normalizeStatus(ticket.status) === 'open');
+    case 'in progress':
+      return tickets.filter(ticket => normalizeStatus(ticket.status) === 'in progress');
+    case 'closed':
+      return tickets.filter(ticket => normalizeStatus(ticket.status) === 'closed');
+    default:
+      return tickets;
   }
+}
+
+function getVisibleTickets(filter = activeFilter, search = document.getElementById('searchInput').value) {
+  const q = String(search || '').trim();
+  let tickets = getAllTickets();
+
+  tickets = getFilteredTickets(filter, tickets);
+
+  if (!q) return tickets;
+  if (/^[0-9]+$/.test(q)) {
+    const ticket = getTicketById(Number(q));
+    return ticket ? getFilteredTickets(filter, [ticket]) : [];
+  }
+
+  const lower = q.toLowerCase();
+  return tickets.filter(ticket =>
+    ticket.subject.toLowerCase().includes(lower) ||
+    (ticket.assignee || '').toLowerCase().includes(lower)
+  );
+}
+
+function updateSidebarCounts() {
+  const tickets = getAllTickets();
+  const counts = {
+    all: tickets.length,
+    mine: tickets.filter(isMyTicket).length,
+    open: tickets.filter(ticket => normalizeStatus(ticket.status) === 'open').length,
+    inProgress: tickets.filter(ticket => normalizeStatus(ticket.status) === 'in progress').length,
+    closed: tickets.filter(ticket => normalizeStatus(ticket.status) === 'closed').length
+  };
+
+  if (allTicketsCount) allTicketsCount.textContent = String(counts.all);
+  if (myTicketsCount) myTicketsCount.textContent = String(counts.mine);
+  if (openTicketsCount) openTicketsCount.textContent = String(counts.open);
+  if (inProgressTicketsCount) inProgressTicketsCount.textContent = String(counts.inProgress);
+  if (closedTicketsCount) closedTicketsCount.textContent = String(counts.closed);
+}
+
+export function renderTickets(filter = '') {
+  activeFilter = filter || activeFilter || 'all';
+  const list = getVisibleTickets(activeFilter);
   tbody.innerHTML = '';
   list.forEach(t => {
     const tr = document.createElement('tr');
@@ -43,6 +98,8 @@ export function renderTickets(filter = '') {
     `;
     tbody.appendChild(tr);
   });
+  updateSidebarCounts();
+  updateActiveFilterChip();
 }
 
 export function showDetails(id) {
@@ -104,7 +161,7 @@ export function handleFormSubmit(event) {
     showAlert('Ticket saved successfully');
   }
   closeForm();
-  renderTickets(document.getElementById('searchInput').value);
+  renderTickets(activeFilter);
 }
 
 export function handleTableClick(event) {
@@ -117,7 +174,7 @@ export function handleTableClick(event) {
   else if (action === 'delete') {
     if (confirm('Delete ticket?')) {
       deleteTicket(id);
-      renderTickets(document.getElementById('searchInput').value);
+      renderTickets(activeFilter);
       detailPanel.innerHTML = '<p>Select a ticket to view details</p>';
       showAlert('Ticket deleted successfully');
     }
@@ -129,7 +186,21 @@ export function attachUIHandlers() {
   document.getElementById('cancelBtn').addEventListener('click', closeForm);
   form.addEventListener('submit', handleFormSubmit);
   tbody.addEventListener('click', handleTableClick);
-  document.getElementById('searchInput').addEventListener('input', (e) => renderTickets(e.target.value));
+  document.getElementById('searchInput').addEventListener('input', () => renderTickets(activeFilter));
+  document.querySelectorAll('.filter-chip').forEach(button => {
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter || 'all';
+      renderTickets(activeFilter);
+    });
+  });
+  updateSidebarCounts();
+}
+
+function updateActiveFilterChip() {
+  document.querySelectorAll('.filter-chip').forEach(button => {
+    const isActive = (button.dataset.filter || 'all') === activeFilter;
+    button.classList.toggle('is-active', isActive);
+  });
 }
 
 /* Utility */
