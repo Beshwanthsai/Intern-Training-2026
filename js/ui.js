@@ -12,10 +12,20 @@ const pageAlert = document.getElementById('pageAlert');
 let alertTimeout = null;
 
 export function renderTickets(filter = '') {
-  const list = getAllTickets().filter(t => 
-    t.subject.toLowerCase().includes(filter.toLowerCase()) ||
-    (t.assignee || '').toLowerCase().includes(filter.toLowerCase())
-  );
+  const q = String(filter || '').trim();
+  let list = [];
+  if (!q) {
+    list = getAllTickets();
+  } else if (/^[0-9]+$/.test(q)) {
+    const t = getTicketById(Number(q));
+    list = t ? [t] : [];
+  } else {
+    const lower = q.toLowerCase();
+    list = getAllTickets().filter(t => 
+      t.subject.toLowerCase().includes(lower) ||
+      (t.assignee || '').toLowerCase().includes(lower)
+    );
+  }
   tbody.innerHTML = '';
   list.forEach(t => {
     const tr = document.createElement('tr');

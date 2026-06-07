@@ -24,6 +24,23 @@ input, textarea, select{width:100%;padding:8px;margin-top:6px;border:1px solid #
 .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .errors{color:#b00020;margin-top:8px}
 
+/* Search input and buttons */
+#searchInput{width:100%;padding:10px 12px;border:1px solid #e3e8ff;border-radius:8px;margin-bottom:12px;background:#fff}
+button{cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid transparent;background:transparent}
+button:hover{opacity:0.95}
+/* Primary actions */
+#newTicketBtn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:none}
+/* Table styling */
+.ticket-table thead th{background:linear-gradient(180deg,#f5f8ff,#eef6ff);font-weight:600;color:#123;}
+.ticket-table tbody td{vertical-align:middle}
+.ticket-table td > button{margin-right:6px;padding:6px 8px;border-radius:6px;border:1px solid #dfe7ff;background:#fff}
+button[data-action="edit"]{background:var(--accent);color:#fff;border:none}
+button[data-action="delete"]{background:#f44336;color:#fff;border:none}
+button[data-action="view"]{background:transparent;color:var(--accent);border:1px solid rgba(43,124,255,0.12)}
+
+.detail-panel h3{margin-top:0}
+.muted{color:var(--muted);font-size:0.9rem}
+
 /* Alert banner */
 .alert{
   position:fixed;
